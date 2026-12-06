@@ -4,17 +4,17 @@
   <meta charset="UTF-8" />
   <!-- iOS 노치 및 홈 인디케이터 영역 전체 활용을 위한 viewport-fit=cover 설정 -->
   <meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0, user-scalable=no, viewport-fit=cover" />
-  <title>포커스 노트 - iOS 웹 앱</title>
+  <title>나의 할 일 & 메모</title>
 
   <!-- iOS 사파리 홈 화면 추가(PWA) 전용 메타 태그 -->
   <meta name="apple-mobile-web-app-capable" content="yes" />
   <meta name="apple-mobile-web-app-status-bar-style" content="black-translucent" />
-  <meta name="apple-mobile-web-app-title" content="포커스 노트" />
+  <meta name="apple-mobile-web-app-title" content="나의 할 일 & 메모" />
   <meta name="theme-color" content="#F2F2F7" media="(prefers-color-scheme: light)" />
   <meta name="theme-color" content="#000000" media="(prefers-color-scheme: dark)" />
 
   <!-- SVG 기반 애플 터치 아이콘 (홈 화면 아이콘용) -->
-  <link rel="apple-touch-icon" href="data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 180 180'%3E%3Cdefs%3E%3ClinearGradient id='g' x1='0%25' y1='0%25' x2='100%25' y2='100%25'%3E%3Cstop offset='0%25' stop-color='%23007AFF'/%3E%3Cstop offset='100%25' stop-color='%235856D6'/%3E%3C/linearGradient%3E%3C/defs%3E%3Crect width='180' height='180' rx='40' fill='url(%23g)'/%3E%3Cpath d='M52 92l24 24 52-52' fill='none' stroke='%23ffffff' stroke-width='16' stroke-linecap='round' stroke-linejoin='round'/%3E%3C/svg%3E" />
+  <link rel="apple-touch-icon" href="data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 180 180'%3E%3Cdefs%3E%3ClinearGradient id='g' x1='0%25' y1='0%25' x2='100%25' y2='100%25'%3E%3Cstop offset='0%25' stop-color='%23007AFF'/%3E%3Cstop offset='100%25' stop-color='%2334C759'/%3E%3C/linearGradient%3E%3C/defs%3E%3Crect width='180' height='180' rx='40' fill='url(%23g)'/%3E%3Cpath d='M52 92l24 24 52-52' fill='none' stroke='%23ffffff' stroke-width='16' stroke-linecap='round' stroke-linejoin='round'/%3E%3C/svg%3E" />
 
   <!-- Tailwind CSS 로드 -->
   <script src="https://cdn.tailwindcss.com"></script>
@@ -196,9 +196,9 @@
         </div>
       </div>
 
-      <!-- 카테고리 필터 필(Pill) 바 -->
+      <!-- 카테고리 필터 필(Pill) 바 + 동적 카테고리 관리 버튼 -->
       <div id="category-filters" class="flex items-center gap-2 overflow-x-auto no-scrollbar py-0.5">
-        <!-- JS에서 필터 버튼 렌더링 -->
+        <!-- JS에서 필터 버튼 및 '+ 관리' 버튼 렌더링 -->
       </div>
 
       <!-- 빠른 할 일 인라인 입력창 -->
@@ -206,7 +206,7 @@
         <input
           type="text"
           id="quick-task-input"
-          placeholder="새로운 할 일 빠르게 입력..."
+          placeholder="오늘 해야 할 공부나 숙제 입력..."
           class="w-full bg-transparent text-sm text-gray-900 dark:text-white placeholder-ios-gray focus:outline-none py-2"
           autocomplete="off"
         />
@@ -251,10 +251,29 @@
 
     <!-- ==================== 탭 3: 설정 및 홈 화면 가이드 (GUIDE & SETTINGS) ==================== -->
     <section id="view-guide" class="hidden space-y-5">
+      <!-- 동적 카테고리 관리 섹션 -->
+      <div class="space-y-2">
+        <div class="flex items-center justify-between px-2">
+          <p class="text-xs font-semibold text-ios-gray uppercase">카테고리 관리</p>
+          <button onclick="openCategoryModal()" class="text-xs font-semibold text-ios-blue dark:text-ios-darkBlue active:opacity-70">
+            + 새 카테고리 추가
+          </button>
+        </div>
+
+        <div class="bg-white dark:bg-ios-darkCard rounded-2xl p-4 shadow-sm space-y-3">
+          <p class="text-xs text-ios-gray leading-relaxed">
+            원하는 과목이나 활동 카테고리를 자유롭게 추가하거나 삭제할 수 있습니다. (최소 1개 유지)
+          </p>
+          <div id="settings-category-list" class="divide-y divide-gray-100 dark:divide-ios-darkSeparator">
+            <!-- JS에서 등록된 카테고리 목록 렌더링 -->
+          </div>
+        </div>
+      </div>
+
       <!-- 현재 실행 모드 상태 카드 -->
       <div class="bg-white dark:bg-ios-darkCard rounded-2xl p-4 shadow-sm flex items-center justify-between">
         <div class="flex items-center gap-3">
-          <div id="standalone-status-icon" class="w-10 h-10 rounded-xl bg-green-500/15 text-ios-green flex items-center justify-center">
+          <div id="standalone-status-icon" class="w-10 h-10 rounded-xl bg-green-500/15 text-ios-green flex items-center justify-center shrink-0">
             <svg class="w-6 h-6" fill="none" stroke="currentColor" stroke-width="2" viewBox="0 0 24 24">
               <path stroke-linecap="round" stroke-linejoin="round" d="M10.5 1.5H8.25A2.25 2.25 0 006 3.75v16.5a2.25 2.25 0 002.25 2.25h7.5A2.25 2.25 0 0018 20.25V3.75a2.25 2.25 0 00-2.25-2.25H13.5m-3 0V3h3V1.5m-3 0h3m-3 18.75h3" />
             </svg>
@@ -343,7 +362,7 @@
                   <path stroke-linecap="round" stroke-linejoin="round" d="M16.023 9.348h4.992v-.001M2.985 19.644v-4.992m0 0h4.992m-4.993 0l3.181 3.183a8.25 8.25 0 0013.803-3.7M4.031 9.865a8.25 8.25 0 0113.803-3.7l3.181 3.182m0-4.991v4.99" />
                 </svg>
               </div>
-              <span class="text-sm font-medium">샘플 데이터 초기 상태로 복원</span>
+              <span class="text-sm font-medium">기본 카테고리 및 예시 복원</span>
             </div>
             <svg class="w-4 h-4 text-ios-gray" fill="none" stroke="currentColor" stroke-width="2" viewBox="0 0 24 24">
               <path stroke-linecap="round" stroke-linejoin="round" d="M8.25 4.5l7.5 7.5-7.5 7.5" />
@@ -358,7 +377,7 @@
                   <path stroke-linecap="round" stroke-linejoin="round" d="M14.74 9l-.346 9m-4.788 0L9.26 9m9.968-3.21c.342.052.682.107 1.022.166m-1.022-.165L18.16 19.673a2.25 2.25 0 01-2.244 2.077H8.084a2.25 2.25 0 01-2.244-2.077L4.772 5.79m14.456 0a48.108 48.108 0 00-3.478-.397m-12 .562c.34-.059.68-.114 1.022-.165m0 0a48.11 48.11 0 013.478-.397m7.5 0v-.916c0-1.18-.91-2.164-2.09-2.201a51.964 51.964 0 00-3.32 0c-1.18.037-2.09 1.022-2.09 2.201v.916m7.5 0a48.667 48.667 0 00-7.5 0" />
                 </svg>
               </div>
-              <span class="text-sm font-medium text-ios-red">모든 데이터 삭제</span>
+              <span class="text-sm font-medium text-ios-red">모든 할 일과 메모 삭제</span>
             </div>
           </button>
         </div>
@@ -395,7 +414,7 @@
   <!-- ==================== 모달 1: 할 일 상세 추가/수정 시트 ==================== -->
   <div id="task-modal" class="fixed inset-0 z-50 hidden">
     <div onclick="closeTaskModal()" class="absolute inset-0 bg-black/40 backdrop-blur-xs"></div>
-    <div class="absolute bottom-0 inset-x-0 max-w-lg mx-auto bg-ios-bg dark:bg-ios-darkCard rounded-t-3xl p-5 pb-8 shadow-2xl animate-sheet">
+    <div class="absolute bottom-0 inset-x-0 max-w-lg mx-auto bg-ios-bg dark:bg-ios-darkCard rounded-t-3xl p-5 pb-8 shadow-2xl animate-sheet max-h-[88vh] overflow-y-auto">
       <div class="w-10 h-1 bg-gray-300 dark:bg-gray-600 rounded-full mx-auto mb-4"></div>
       <div class="flex items-center justify-between mb-4">
         <button onclick="closeTaskModal()" class="text-sm text-ios-blue dark:text-ios-darkBlue font-medium">취소</button>
@@ -408,9 +427,14 @@
           <input type="text" id="modal-task-text" placeholder="무엇을 해야 하나요?" class="w-full bg-transparent text-base font-medium focus:outline-none" />
         </div>
 
-        <!-- 카테고리 선택 -->
+        <!-- 카테고리 선택 (동적 렌더링 + 빠른 추가 링크) -->
         <div>
-          <label class="block text-xs font-semibold text-ios-gray mb-2 px-1">카테고리</label>
+          <div class="flex items-center justify-between mb-2 px-1">
+            <label class="text-xs font-semibold text-ios-gray">카테고리</label>
+            <button type="button" onclick="openCategoryModal()" class="text-xs font-semibold text-ios-blue dark:text-ios-darkBlue">
+              + 카테고리 관리
+            </button>
+          </div>
           <div id="modal-category-options" class="grid grid-cols-3 gap-2">
             <!-- JS 렌더링 -->
           </div>
@@ -452,7 +476,53 @@
     </div>
   </div>
 
-  <!-- ==================== 모달 3: iOS 스타일 확인 Alert ==================== -->
+  <!-- ==================== 모달 3: 동적 카테고리 추가/관리 시트 ==================== -->
+  <div id="category-modal" class="fixed inset-0 z-50 hidden">
+    <div onclick="closeCategoryModal()" class="absolute inset-0 bg-black/40 backdrop-blur-xs"></div>
+    <div class="absolute bottom-0 inset-x-0 max-w-lg mx-auto bg-ios-bg dark:bg-ios-darkCard rounded-t-3xl p-5 pb-8 shadow-2xl animate-sheet max-h-[85vh] flex flex-col">
+      <div class="w-10 h-1 bg-gray-300 dark:bg-gray-600 rounded-full mx-auto mb-4 shrink-0"></div>
+      <div class="flex items-center justify-between mb-4 shrink-0">
+        <span class="w-10"></span>
+        <h3 class="text-base font-bold">카테고리 관리</h3>
+        <button onclick="closeCategoryModal()" class="text-sm text-ios-blue dark:text-ios-darkBlue font-bold">완료</button>
+      </div>
+
+      <!-- 새 카테고리 추가 폼 -->
+      <form id="add-category-form" class="bg-white dark:bg-ios-darkElevated rounded-2xl p-3.5 space-y-3 mb-4 shrink-0">
+        <div class="flex items-center gap-2">
+          <input
+            type="text"
+            id="new-category-name"
+            maxlength="10"
+            placeholder="새 카테고리 이름 (최대 10자)"
+            class="w-full bg-gray-100 dark:bg-ios-darkCard rounded-xl px-3.5 py-2.5 text-sm font-medium focus:outline-none focus:ring-2 focus:ring-ios-blue/40"
+            autocomplete="off"
+          />
+          <button type="submit" class="shrink-0 px-4 py-2.5 rounded-xl bg-ios-blue dark:bg-ios-darkBlue text-white text-xs font-bold active:scale-95 transition-transform">
+            추가
+          </button>
+        </div>
+
+        <!-- 7가지 iOS 컬러 테마 선택 -->
+        <div class="flex items-center justify-between pt-1">
+          <span class="text-xs font-medium text-ios-gray">배지 색상</span>
+          <div id="category-color-picker" class="flex items-center gap-2.5">
+            <!-- JS에서 컬러 원형 버튼 렌더링 -->
+          </div>
+        </div>
+      </form>
+
+      <!-- 현재 등록된 카테고리 목록 (삭제 가능) -->
+      <div class="flex-1 overflow-y-auto space-y-1.5">
+        <p class="text-xs font-semibold text-ios-gray px-1">등록된 카테고리 (탭하여 삭제)</p>
+        <div id="modal-category-manage-list" class="bg-white dark:bg-ios-darkElevated rounded-2xl divide-y divide-gray-100 dark:divide-ios-darkSeparator">
+          <!-- JS 렌더링 -->
+        </div>
+      </div>
+    </div>
+  </div>
+
+  <!-- ==================== 모달 4: iOS 스타일 확인 Alert ==================== -->
   <div id="confirm-modal" class="fixed inset-0 z-50 hidden flex items-center justify-center px-8">
     <div onclick="closeConfirmModal()" class="absolute inset-0 bg-black/40 backdrop-blur-xs"></div>
     <div class="relative w-full max-w-xs bg-white/95 dark:bg-ios-darkCard/95 ios-blur rounded-2xl overflow-hidden shadow-xl text-center">
@@ -478,23 +548,35 @@
 
   <script>
     // ==========================================
-    // 1. 상태 관리 및 초기 샘플 데이터 설정
+    // 1. 상태 관리 및 전용 LocalStorage 키 설정
     // ==========================================
-    const STORAGE_KEYS = {
-      TASKS: 'ios_pwa_tasks_v1',
-      NOTES: 'ios_pwa_notes_v1',
-      THEME: 'ios_pwa_theme_v1',
-      BANNER_DISMISSED: 'ios_pwa_banner_dismissed_v1'
+	const STORAGE_KEYS = {
+      TASKS: 'my_pwa_todos_v2',
+      NOTES: 'my_pwa_notes_v2',
+      CATEGORIES: 'my_pwa_categories_v2',
+      THEME: 'my_pwa_theme_v2',
+      BANNER_DISMISSED: 'my_pwa_banner_dismissed_v2'
     };
 
-    const CATEGORIES = [
-      { id: 'all', label: '전체', color: 'bg-gray-500' },
-      { id: 'work', label: '업무', color: 'bg-blue-500', badge: 'bg-blue-500/12 text-blue-600 dark:text-blue-400' },
-      { id: 'personal', label: '개인', color: 'bg-purple-500', badge: 'bg-purple-500/12 text-purple-600 dark:text-purple-400' },
-      { id: 'shopping', label: '쇼핑', color: 'bg-orange-500', badge: 'bg-orange-500/12 text-orange-600 dark:text-orange-400' },
-      { id: 'min', label: '민', color: 'bg-emerald-500', badge: 'bg-emerald-500/12 text-emerald-600 dark:text-emerald-400' },
-      { id: 'geon', label: '건', color: 'bg-indigo-500', badge: 'bg-indigo-500/12 text-indigo-600 dark:text-indigo-400' },
-      { id: 'life', label: '생활', color: 'bg-pink-500', badge: 'bg-pink-500/12 text-pink-600 dark:text-pink-400' }
+    // 7가지 iOS 스타일 컬러 팔레트
+    const COLOR_THEMES = [
+      { id: 'blue', name: '블루', dot: 'bg-blue-500', badge: 'bg-blue-500/12 text-blue-600 dark:text-blue-400' },
+      { id: 'emerald', name: '그린', dot: 'bg-emerald-500', badge: 'bg-emerald-500/12 text-emerald-600 dark:text-emerald-400' },
+      { id: 'indigo', name: '인디고', dot: 'bg-indigo-500', badge: 'bg-indigo-500/12 text-indigo-600 dark:text-indigo-400' },
+      { id: 'amber', name: '앰버', dot: 'bg-amber-500', badge: 'bg-amber-500/12 text-amber-600 dark:text-amber-400' },
+      { id: 'purple', name: '퍼플', dot: 'bg-purple-500', badge: 'bg-purple-500/12 text-purple-600 dark:text-purple-400' },
+      { id: 'pink', name: '핑크', dot: 'bg-pink-500', badge: 'bg-pink-500/12 text-pink-600 dark:text-pink-400' },
+      { id: 'teal', name: '틸', dot: 'bg-teal-500', badge: 'bg-teal-500/12 text-teal-600 dark:text-teal-400' }
+    ];
+
+    // 초기 기본 카테고리 (학교, 국어, 영어, 수학, 시험후, 개인)
+    const DEFAULT_CATEGORIES = [
+      { id: 'cat_school', label: '학교', colorId: 'blue' },
+      { id: 'cat_korean', label: '국어', colorId: 'emerald' },
+      { id: 'cat_english', label: '영어', colorId: 'indigo' },
+      { id: 'cat_math', label: '수학', colorId: 'amber' },
+      { id: 'cat_after_exam', label: '시험후', colorId: 'purple' },
+      { id: 'cat_personal', label: '개인', colorId: 'pink' }
     ];
 
     const PRIORITIES = [
@@ -505,54 +587,72 @@
 
     const SAMPLE_TASKS = [
       {
-        id: 't1',
-        text: '사파리 하단 공유 버튼 눌러 홈 화면에 추가하기',
-        category: 'personal',
+        id: 'st1',
+        text: '내일 학교 준비물 챙기기 (체육복, 알림장)',
+        category: 'cat_school',
+        priority: 'high',
+        completed: false,
+        createdAt: Date.now() - 1800000
+      },
+      {
+        id: 'st2',
+        text: '수학 문제집 2단원 오답 노트 정리하기',
+        category: 'cat_math',
         priority: 'high',
         completed: false,
         createdAt: Date.now() - 3600000
       },
       {
-        id: 't2',
-        text: '주간 프로젝트 기획안 리뷰 및 피드백 정리',
-        category: 'work',
-        priority: 'high',
+        id: 'st3',
+        text: '영어 단어 20개 외우고 테스트 보기',
+        category: 'cat_english',
+        priority: 'medium',
         completed: false,
+        createdAt: Date.now() - 5400000
+      },
+      {
+        id: 'st4',
+        text: '국어 교과서 지문 읽고 핵심 내용 요약하기',
+        category: 'cat_korean',
+        priority: 'medium',
+        completed: true,
         createdAt: Date.now() - 7200000
       },
       {
-        id: 't3',
-        text: '장보기: 그릭 요거트, 아몬드, 드립백 커피',
-        category: 'shopping',
-        priority: 'medium',
-        completed: true,
-        createdAt: Date.now() - 10800000
+        id: 'st5',
+        text: '시험 끝나고 읽을 추리소설 책 빌리기',
+        category: 'cat_after_exam',
+        priority: 'low',
+        completed: false,
+        createdAt: Date.now() - 9000000
       }
     ];
 
     const SAMPLE_NOTES = [
       {
-        id: 'n1',
-        title: '아이폰 홈 화면 웹 앱 사용 팁',
-        body: '사파리에서 이 페이지를 연 뒤 하단 가운데 [공유] 아이콘을 누르고 [홈 화면에 추가]를 선택해 보세요.\n\n주소창이 사라지고 일반 iOS 앱처럼 독립된 창으로 실행됩니다. 작성한 모든 데이터는 기기 내부에 자동 저장됩니다.',
-        updatedAt: Date.now() - 1800000
+        id: 'sn1',
+        title: '나의 할 일 & 메모 앱 사용법',
+        body: '• 위쪽 카테고리 바에서 과목별로 할 일을 모아볼 수 있어요.\n• 맨 오른쪽 [+ 관리] 버튼을 누르면 새로운 카테고리를 직접 만들거나 지울 수 있어요!\n• 사파리 하단 공유 버튼 -> [홈 화면에 추가]를 누르면 진짜 앱처럼 쓸 수 있어요.',
+        updatedAt: Date.now() - 1200000
       },
       {
-        id: 'n2',
-        title: '이번 주말 독서 및 휴식 메모',
-        body: '• 토요일 오전: 동네 카페에서 책 50페이지 읽기\n• 일요일 오후: 다음 주 일정 정리 및 가벼운 러닝 30분\n• 새로 나온 디자인 레퍼런스 스크랩하기',
+        id: 'sn2',
+        title: '시험 끝나고 하고 싶은 것들',
+        body: '1. 친구들이랑 보드게임 카페 가기\n2. 미뤄뒀던 영화 한 편 보기\n3. 주말에 늦잠 푹 자기',
         updatedAt: Date.now() - 86400000
       }
     ];
 
+    let categories = [];
     let tasks = [];
     let notes = [];
     let currentTab = 'tasks';
     let selectedCategoryFilter = 'all';
     let editingTaskId = null;
-    let modalSelectedCategory = 'personal';
+    let modalSelectedCategory = 'cat_school';
     let modalSelectedPriority = 'medium';
     let editingNoteId = null;
+    let selectedNewCategoryColor = 'blue';
 
     // ==========================================
     // 2. 초기화 및 라이프사이클
@@ -640,19 +740,31 @@
     // ==========================================
     function loadData() {
       try {
+        const rawCategories = localStorage.getItem(STORAGE_KEYS.CATEGORIES);
         const rawTasks = localStorage.getItem(STORAGE_KEYS.TASKS);
         const rawNotes = localStorage.getItem(STORAGE_KEYS.NOTES);
+
+        categories = rawCategories ? JSON.parse(rawCategories) : [...DEFAULT_CATEGORIES];
+        if (!Array.isArray(categories) || categories.length === 0) {
+          categories = [...DEFAULT_CATEGORIES];
+        }
 
         tasks = rawTasks ? JSON.parse(rawTasks) : [...SAMPLE_TASKS];
         notes = rawNotes ? JSON.parse(rawNotes) : [...SAMPLE_NOTES];
 
+        if (!rawCategories) saveCategories();
         if (!rawTasks) saveTasks();
         if (!rawNotes) saveNotes();
       } catch (e) {
         console.error('데이터 로드 오류:', e);
+        categories = [...DEFAULT_CATEGORIES];
         tasks = [...SAMPLE_TASKS];
         notes = [...SAMPLE_NOTES];
       }
+    }
+
+    function saveCategories() {
+      localStorage.setItem(STORAGE_KEYS.CATEGORIES, JSON.stringify(categories));
     }
 
     function saveTasks() {
@@ -661,6 +773,18 @@
 
     function saveNotes() {
       localStorage.setItem(STORAGE_KEYS.NOTES, JSON.stringify(notes));
+    }
+
+    function getCategoryMeta(catId) {
+      const found = categories.find(c => c.id === catId);
+      const target = found || categories[0] || { id: 'fallback', label: '기타', colorId: 'blue' };
+      const theme = COLOR_THEMES.find(t => t.id === target.colorId) || COLOR_THEMES[0];
+      return {
+        id: target.id,
+        label: target.label,
+        dot: theme.dot,
+        badge: theme.badge
+      };
     }
 
     // ==========================================
@@ -692,20 +816,44 @@
           btn.classList.remove('text-ios-blue', 'dark:text-ios-darkBlue');
         }
       });
+
+      if (tab === 'guide') {
+        renderSettingsCategoryList();
+      }
     }
 
     // ==========================================
-    // 6. 할 일 (Tasks) 렌더링 및 CRUD
+    // 6. 동적 카테고리 렌더링 및 추가/삭제
     // ==========================================
     function renderAll() {
       renderCategoryFilters();
       renderTasks();
       renderNotes();
+      renderSettingsCategoryList();
     }
 
     function renderCategoryFilters() {
       const container = document.getElementById('category-filters');
-      container.innerHTML = CATEGORIES.map(cat => {
+
+      // 선택된 필터가 삭제된 경우 'all'로 복귀
+      if (selectedCategoryFilter !== 'all' && !categories.some(c => c.id === selectedCategoryFilter)) {
+        selectedCategoryFilter = 'all';
+      }
+
+      const allBtn = `
+        <button
+          onclick="setCategoryFilter('all')"
+          class="px-3.5 py-1.5 rounded-full text-xs font-semibold shrink-0 transition-all ${
+            selectedCategoryFilter === 'all'
+              ? 'bg-gray-900 text-white dark:bg-white dark:text-gray-900 shadow-xs'
+              : 'bg-white dark:bg-ios-darkCard text-ios-gray hover:text-gray-800 dark:hover:text-gray-200'
+          }"
+        >
+          전체
+        </button>
+      `;
+
+      const catBtns = categories.map(cat => {
         const active = selectedCategoryFilter === cat.id;
         return `
           <button
@@ -716,10 +864,22 @@
                 : 'bg-white dark:bg-ios-darkCard text-ios-gray hover:text-gray-800 dark:hover:text-gray-200'
             }"
           >
-            ${cat.label}
+            ${escapeHtml(cat.label)}
           </button>
         `;
       }).join('');
+
+      // 필터 바 우측 끝 '+ 관리' 버튼
+      const manageBtn = `
+        <button
+          onclick="openCategoryModal()"
+          class="px-3 py-1.5 rounded-full text-xs font-semibold shrink-0 border border-dashed border-ios-blue/50 dark:border-ios-darkBlue/50 text-ios-blue dark:text-ios-darkBlue bg-blue-500/5 active:scale-95 transition-transform"
+        >
+          + 관리
+        </button>
+      `;
+
+      container.innerHTML = allBtn + catBtns + manageBtn;
     }
 
     function setCategoryFilter(catId) {
@@ -728,6 +888,155 @@
       renderTasks();
     }
 
+    function openCategoryModal() {
+      document.getElementById('new-category-name').value = '';
+      renderColorPicker();
+      renderModalCategoryManageList();
+      document.getElementById('category-modal').classList.remove('hidden');
+    }
+
+    function closeCategoryModal() {
+      document.getElementById('category-modal').classList.add('hidden');
+      // 만약 할 일 모달이 열려 있다면 선택 그리드도 최신화
+      if (!document.getElementById('task-modal').classList.contains('hidden')) {
+        if (!categories.some(c => c.id === modalSelectedCategory)) {
+          modalSelectedCategory = categories[0].id;
+        }
+        renderModalOptions();
+      }
+    }
+
+    function renderColorPicker() {
+      const picker = document.getElementById('category-color-picker');
+      picker.innerHTML = COLOR_THEMES.map(theme => {
+        const isSelected = selectedNewCategoryColor === theme.id;
+        return `
+          <button
+            type="button"
+            onclick="selectedNewCategoryColor='${theme.id}'; renderColorPicker();"
+            aria-label="${theme.name}"
+            class="w-6 h-6 rounded-full ${theme.dot} transition-transform ${
+              isSelected ? 'ring-2 ring-offset-2 ring-gray-900 dark:ring-white dark:ring-offset-ios-darkElevated scale-110' : 'opacity-75 hover:opacity-100'
+            }"
+          ></button>
+        `;
+      }).join('');
+    }
+
+    function addNewCategory(name) {
+      const trimmed = name.trim();
+      if (!trimmed) {
+        showToast('카테고리 이름을 입력해 주세요');
+        return;
+      }
+      if (categories.some(c => c.label === trimmed)) {
+        showToast('이미 같은 이름의 카테고리가 있어요');
+        return;
+      }
+
+      const newCat = {
+        id: 'cat_' + Date.now(),
+        label: trimmed,
+        colorId: selectedNewCategoryColor
+      };
+
+      categories.push(newCat);
+      saveCategories();
+      renderAll();
+      renderModalCategoryManageList();
+      document.getElementById('new-category-name').value = '';
+      showToast(`'${trimmed}' 카테고리가 추가되었어요`);
+    }
+
+    function deleteCategory(catId) {
+      if (categories.length <= 1) {
+        showToast('최소 1개의 카테고리는 남아 있어야 해요');
+        return;
+      }
+
+      const target = categories.find(c => c.id === catId);
+      categories = categories.filter(c => c.id !== catId);
+      const fallbackId = categories[0].id;
+
+      // 삭제된 카테고리에 속해 있던 할 일은 첫 번째 카테고리로 안전하게 재할당
+      let reassigned = false;
+      tasks.forEach(t => {
+        if (t.category === catId) {
+          t.category = fallbackId;
+          reassigned = true;
+        }
+      });
+
+      if (selectedCategoryFilter === catId) {
+        selectedCategoryFilter = 'all';
+      }
+
+      saveCategories();
+      if (reassigned) saveTasks();
+
+      renderAll();
+      renderModalCategoryManageList();
+      showToast(`'${target ? target.label : ''}' 카테고리가 삭제되었어요`);
+    }
+
+    function renderModalCategoryManageList() {
+      const listEl = document.getElementById('modal-category-manage-list');
+      listEl.innerHTML = categories.map(cat => {
+        const meta = getCategoryMeta(cat.id);
+        const count = tasks.filter(t => t.category === cat.id).length;
+        return `
+          <div class="flex items-center justify-between px-4 py-3">
+            <div class="flex items-center gap-2.5">
+              <span class="w-2.5 h-2.5 rounded-full ${meta.dot}"></span>
+              <span class="text-sm font-semibold">${escapeHtml(cat.label)}</span>
+              <span class="text-xs text-ios-gray">(${count}개)</span>
+            </div>
+            <button
+              type="button"
+              onclick="deleteCategory('${cat.id}')"
+              class="text-xs font-semibold px-2.5 py-1 rounded-lg ${
+                categories.length <= 1
+                  ? 'text-gray-300 dark:text-gray-600 cursor-not-allowed'
+                  : 'text-ios-red bg-red-500/10 active:opacity-70'
+              }"
+            >
+              삭제
+            </button>
+          </div>
+        `;
+      }).join('');
+    }
+
+    function renderSettingsCategoryList() {
+      const listEl = document.getElementById('settings-category-list');
+      if (!listEl) return;
+
+      listEl.innerHTML = categories.map(cat => {
+        const meta = getCategoryMeta(cat.id);
+        const count = tasks.filter(t => t.category === cat.id).length;
+        return `
+          <div class="flex items-center justify-between py-2.5 first:pt-0 last:pb-0">
+            <div class="flex items-center gap-2.5">
+              <span class="text-xs font-semibold px-2.5 py-0.5 rounded-md ${meta.badge}">
+                ${escapeHtml(cat.label)}
+              </span>
+              <span class="text-xs text-ios-gray">할 일 ${count}개</span>
+            </div>
+            <button
+              type="button"
+              onclick="deleteCategory('${cat.id}')"
+              class="text-xs font-medium text-ios-gray hover:text-ios-red px-2 py-1"
+            >
+              삭제
+            </button>
+          </div>
+        `;
+      }).join('');
+    }
+
+    // ==========================================
+    // 7. 할 일 (Tasks) 렌더링 및 CRUD
+    // ==========================================
     function renderTasks() {
       const listEl = document.getElementById('task-list');
       const filtered = selectedCategoryFilter === 'all'
@@ -749,7 +1058,7 @@
       const badge = document.getElementById('progress-badge');
       if (total === 0) badge.textContent = '할 일 없음';
       else if (percent === 100) badge.textContent = '모두 완료! 🎉';
-      else if (percent >= 50) badge.textContent = '순항 중';
+      else if (percent >= 50) badge.textContent = '잘하고 있어요!';
       else badge.textContent = '진행 중';
 
       const completedActions = document.getElementById('completed-actions');
@@ -767,7 +1076,7 @@
       }
 
       listEl.innerHTML = sorted.map(task => {
-        const cat = CATEGORIES.find(c => c.id === task.category) || CATEGORIES[2];
+        const cat = getCategoryMeta(task.category);
         const prio = PRIORITIES.find(p => p.id === task.priority) || PRIORITIES[1];
 
         return `
@@ -792,7 +1101,7 @@
               </p>
               <div class="flex items-center gap-2 mt-1.5">
                 <span class="text-[10px] font-semibold px-2 py-0.5 rounded-md ${cat.badge}">
-                  ${cat.label}
+                  ${escapeHtml(cat.label)}
                 </span>
                 <span class="inline-flex items-center gap-1 text-[10px] font-medium text-ios-gray">
                   <span class="w-1.5 h-1.5 rounded-full ${prio.dot}"></span>
@@ -829,6 +1138,7 @@
       tasks = tasks.filter(t => t.id !== id);
       saveTasks();
       renderTasks();
+      renderSettingsCategoryList();
       showToast('할 일이 삭제되었습니다');
     }
 
@@ -836,6 +1146,7 @@
       tasks = tasks.filter(t => !t.completed);
       saveTasks();
       renderTasks();
+      renderSettingsCategoryList();
       showToast('완료된 항목을 정리했습니다');
     }
 
@@ -845,18 +1156,19 @@
       const modal = document.getElementById('task-modal');
       const titleEl = document.getElementById('task-modal-title');
       const inputEl = document.getElementById('modal-task-text');
+      const defaultCatId = categories[0] ? categories[0].id : 'cat_school';
 
       if (taskId) {
         const task = tasks.find(t => t.id === taskId);
         if (!task) return;
         titleEl.textContent = '할 일 수정';
         inputEl.value = task.text;
-        modalSelectedCategory = task.category;
+        modalSelectedCategory = categories.some(c => c.id === task.category) ? task.category : defaultCatId;
         modalSelectedPriority = task.priority;
       } else {
         titleEl.textContent = '새 할 일';
         inputEl.value = '';
-        modalSelectedCategory = selectedCategoryFilter !== 'all' ? selectedCategoryFilter : 'personal';
+        modalSelectedCategory = selectedCategoryFilter !== 'all' ? selectedCategoryFilter : defaultCatId;
         modalSelectedPriority = 'medium';
       }
 
@@ -872,19 +1184,19 @@
 
     function renderModalOptions() {
       const catContainer = document.getElementById('modal-category-options');
-      catContainer.innerHTML = CATEGORIES.filter(c => c.id !== 'all').map(cat => {
+      catContainer.innerHTML = categories.map(cat => {
         const selected = modalSelectedCategory === cat.id;
         return `
           <button
             type="button"
             onclick="modalSelectedCategory='${cat.id}'; renderModalOptions();"
-            class="py-2 rounded-xl text-xs font-semibold border transition-all ${
+            class="py-2 px-2 rounded-xl text-xs font-semibold border truncate transition-all ${
               selected
                 ? 'bg-ios-blue dark:bg-ios-darkBlue text-white border-transparent'
                 : 'bg-white dark:bg-ios-darkElevated text-gray-700 dark:text-gray-200 border-gray-200 dark:border-gray-700'
             }"
           >
-            ${cat.label}
+            ${escapeHtml(cat.label)}
           </button>
         `;
       }).join('');
@@ -926,7 +1238,7 @@
         showToast('할 일이 수정되었습니다');
       } else {
         tasks.unshift({
-          id: 't_' + Date.now(),
+          id: 'st_' + Date.now(),
           text,
           category: modalSelectedCategory,
           priority: modalSelectedPriority,
@@ -938,11 +1250,12 @@
 
       saveTasks();
       renderTasks();
+      renderSettingsCategoryList();
       closeTaskModal();
     }
 
     // ==========================================
-    // 7. 빠른 메모 (Quick Notes) 렌더링 및 CRUD
+    // 8. 빠른 메모 (Quick Notes) 렌더링 및 CRUD
     // ==========================================
     function renderNotes() {
       const listEl = document.getElementById('note-list');
@@ -1036,7 +1349,7 @@
         showToast('메모가 저장되었습니다');
       } else {
         notes.unshift({
-          id: 'n_' + Date.now(),
+          id: 'sn_' + Date.now(),
           title: title || '제목 없음',
           body,
           updatedAt: Date.now()
@@ -1057,15 +1370,18 @@
     }
 
     // ==========================================
-    // 8. 데이터 관리 및 유틸리티
+    // 9. 데이터 관리 및 유틸리티
     // ==========================================
     function resetSampleData() {
+      categories = [...DEFAULT_CATEGORIES];
       tasks = [...SAMPLE_TASKS];
       notes = [...SAMPLE_NOTES];
+      selectedCategoryFilter = 'all';
+      saveCategories();
       saveTasks();
       saveNotes();
       renderAll();
-      showToast('샘플 데이터가 복원되었습니다');
+      showToast('기본 카테고리와 예시가 복원되었습니다');
     }
 
     function openConfirmModal() {
@@ -1083,7 +1399,7 @@
       saveNotes();
       renderAll();
       closeConfirmModal();
-      showToast('모든 데이터가 삭제되었습니다');
+      showToast('모든 할 일과 메모가 삭제되었습니다');
     }
 
     function bindEvents() {
@@ -1103,10 +1419,11 @@
         const text = input.value.trim();
         if (!text) return;
 
+        const defaultCatId = categories[0] ? categories[0].id : 'cat_school';
         tasks.unshift({
-          id: 't_' + Date.now(),
+          id: 'st_' + Date.now(),
           text,
-          category: selectedCategoryFilter !== 'all' ? selectedCategoryFilter : 'personal',
+          category: selectedCategoryFilter !== 'all' ? selectedCategoryFilter : defaultCatId,
           priority: 'medium',
           completed: false,
           createdAt: Date.now()
@@ -1115,7 +1432,15 @@
         input.value = '';
         saveTasks();
         renderTasks();
+        renderSettingsCategoryList();
         showToast('할 일이 추가되었습니다');
+      });
+
+      // 새 카테고리 추가 폼
+      document.getElementById('add-category-form').addEventListener('submit', (e) => {
+        e.preventDefault();
+        const input = document.getElementById('new-category-name');
+        addNewCategory(input.value);
       });
 
       // 메모 실시간 검색
@@ -1144,7 +1469,7 @@
     }
 
     function escapeHtml(str) {
-      return str
+      return String(str)
         .replace(/&/g, '&amp;')
         .replace(/</g, '&lt;')
         .replace(/>/g, '&gt;')
